@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../resources/views/**/*.blade.php';
+@source '../../app/Livewire/**/*.php';
+
+@theme {
+    --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #6366f1; /* indigo-500 */
+    --color-primary-50: #eef2ff; /* indigo-50 */
+    --color-accent: #7c3aed; /* purple-600 */
+    --color-muted: #f8fafc; /* very light background */
+    --color-panel: #ffffff;
+    --color-text: #334155; /* slate-700 */
+    --color-subtext: #64748b; /* slate-500 */
+}
+
+/* Base tweaks */
+:root {
+    font-family: var(--font-sans);
+}
+body {
+    background-color: #f8fafc;
+    color: var(--color-text);
+}
+
+/* Sidebar styling */
+aside {
+    border-right: 1px solid rgba(15, 23, 42, 0.04);
+    background: var(--color-panel);
+}
+aside .flex.items-center {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+aside .w-10.h-10 {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.75rem;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+nav ul li a:hover {
+    background-color: rgba(99, 102, 241, 0.06);
+    color: var(--color-primary);
+}
+
+nav ul li a .inline-flex {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+}
+nav ul li a .inline-flex svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* Active menu more pronounced */
+nav ul li a.bg-indigo-50,
+nav ul li a.active {
+    background-color: var(--color-primary-50) !important;
+    color: var(--color-primary) !important;
+    box-shadow: 0 1px 0 0 rgba(99, 102, 241, 0.06) inset;
+}
+
+/* Header */
+header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+}
+header .mx-auto {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+header input[type="text"] {
+    min-width: 220px;
+}
+
+/* Main card and content */
+main > .mx-auto {
+    max-width: 1200px;
+}
+.rounded-xl.bg-white.p-6.shadow-sm {
+    padding: 1.25rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.06);
+}
+
+/* Table spacing and badges */
+table.w-full.text-sm th,
+table.w-full.text-sm td {
+    padding: 0.9rem 1rem;
+}
+.table-badge {
+    display: inline-flex;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.675rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: #f1f5f9;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(90deg, var(--color-primary), #8b5cf6);
+    color: #fff;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.6rem;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.12);
+    border: none;
+}
+.btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 0.45rem 0.8rem;
+    border-radius: 0.6rem;
+}
+
+/* Avatar */
+header .w-10.h-10 img {
+    object-fit: cover;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    aside {
+        width: 64px;
+    }
+    nav ul li a span.text-sm {
+        display: none;
+    }
+    nav ul li a {
+        justify-content: center;
+        padding: 0.6rem;
+    }
+    main {
+        padding: 1rem;
+    }
+}
+
+/* Slight utility overrides to keep visual parity with design */
+.text-slate-500 {
+    color: var(--color-subtext) !important;
+}
+.bg-slate-50 {
+    background-color: #f8fafc !important;
+}
+
+/* End of custom admin theme tweaks */
