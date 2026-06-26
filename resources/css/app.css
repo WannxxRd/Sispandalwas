@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "flowbite/src/themes/default";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -7,19 +9,26 @@
 
 @theme {
     --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-    --color-primary: #6366f1; /* indigo-500 */
-    --color-primary-50: #eef2ff; /* indigo-50 */
-    --color-accent: #7c3aed; /* purple-600 */
-    --color-muted: #f8fafc; /* very light background */
+    --color-primary: #6366f1;
+    /* indigo-500 */
+    --color-primary-50: #eef2ff;
+    /* indigo-50 */
+    --color-accent: #7c3aed;
+    /* purple-600 */
+    --color-muted: #f8fafc;
+    /* very light background */
     --color-panel: #ffffff;
-    --color-text: #334155; /* slate-700 */
-    --color-subtext: #64748b; /* slate-500 */
+    --color-text: #334155;
+    /* slate-700 */
+    --color-subtext: #64748b;
+    /* slate-500 */
 }
 
 /* Base tweaks */
 :root {
     font-family: var(--font-sans);
 }
+
 body {
     background-color: #f8fafc;
     color: var(--color-text);
@@ -30,10 +39,12 @@ aside {
     border-right: 1px solid rgba(15, 23, 42, 0.04);
     background: var(--color-panel);
 }
+
 aside .flex.items-center {
     padding-left: 1rem;
     padding-right: 1rem;
 }
+
 aside .w-10.h-10 {
     width: 2.5rem;
     height: 2.5rem;
@@ -49,6 +60,7 @@ nav ul li a {
         background-color 0.15s,
         color 0.15s;
 }
+
 nav ul li a:hover {
     background-color: rgba(99, 102, 241, 0.06);
     color: var(--color-primary);
@@ -59,6 +71,7 @@ nav ul li a .inline-flex {
     height: 2.25rem;
     border-radius: 0.5rem;
 }
+
 nav ul li a .inline-flex svg {
     width: 1.05rem;
     height: 1.05rem;
@@ -79,18 +92,21 @@ header {
     align-items: center;
     border-bottom: 1px solid rgba(15, 23, 42, 0.04);
 }
+
 header .mx-auto {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
 }
+
 header input[type="text"] {
     min-width: 220px;
 }
 
 /* Main card and content */
-main > .mx-auto {
+main>.mx-auto {
     max-width: 1200px;
 }
+
 .rounded-xl.bg-white.p-6.shadow-sm {
     padding: 1.25rem;
     border-radius: 12px;
@@ -102,6 +118,7 @@ table.w-full.text-sm th,
 table.w-full.text-sm td {
     padding: 0.9rem 1rem;
 }
+
 .table-badge {
     display: inline-flex;
     padding: 0.25rem 0.5rem;
@@ -121,6 +138,7 @@ table.w-full.text-sm td {
     box-shadow: 0 6px 18px rgba(99, 102, 241, 0.12);
     border: none;
 }
+
 .btn-ghost {
     background: transparent;
     border: 1px solid rgba(15, 23, 42, 0.06);
@@ -138,13 +156,16 @@ header .w-10.h-10 img {
     aside {
         width: 64px;
     }
+
     nav ul li a span.text-sm {
         display: none;
     }
+
     nav ul li a {
         justify-content: center;
         padding: 0.6rem;
     }
+
     main {
         padding: 1rem;
     }
@@ -154,6 +175,7 @@ header .w-10.h-10 img {
 .text-slate-500 {
     color: var(--color-subtext) !important;
 }
+
 .bg-slate-50 {
     background-color: #f8fafc !important;
 }

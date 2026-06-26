@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -63,5 +64,15 @@ class Booking extends Model
     public function isActive(): bool
     {
         return in_array($this->status, ['pending', 'confirmed']);
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
+    }
+
+    public function scopeForReport(Builder $query): Builder
+    {
+        return $query->where('status', '!=', 'cancelled');
     }
 }
