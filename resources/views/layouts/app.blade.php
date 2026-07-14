@@ -25,10 +25,12 @@
             <div class="flex items-center gap-4">
                 @auth
                     <a href="{{ route('bookings.history') }}"
-                        class="text-sm font-medium text-slate-700 hover:text-sky-700">Riwayat Booking</a>
+                        class="text-sm font-medium {{ request()->routeIs('bookings.history') ? 'text-sky-700' : 'text-slate-700 hover:text-sky-700' }} transition">Riwayat Booking</a>
+                    <a href="{{ route('profile') }}"
+                        class="text-sm font-medium {{ request()->routeIs('profile') ? 'text-sky-700' : 'text-slate-700 hover:text-sky-700' }} transition">Profil</a>
                     @if(auth()->user()->isSuperAdmin())
                         <a href="{{ route('admin.dashboard') }}"
-                            class="text-sm font-medium text-slate-700 hover:text-sky-700">Admin</a>
+                            class="text-sm font-medium text-slate-700 hover:text-sky-700 transition">Admin</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

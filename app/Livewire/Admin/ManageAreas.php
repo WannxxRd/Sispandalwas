@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HasSorting;
 use App\Models\Area;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -13,7 +14,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.admin')]
 class ManageAreas extends Component
 {
-    use WithPagination;
+    use WithPagination, HasSorting;
 
     public bool $showForm = false;
     public ?int $editingId = null;
@@ -37,11 +38,12 @@ class ManageAreas extends Component
 
     public function render()
     {
-        $areas = Area::when($this->search, fn($q) => $q->where(function($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('code', 'like', '%' . $this->search . '%');
-            }))
-            ->latest()->paginate(10);
+        $query = Area::when($this->search, fn($q) => $q->where(function($q) {
+            $q->where('name', 'like', '%' . $this->search . '%')
+              ->orWhere('code', 'like', '%' . $this->search . '%');
+        }));
+
+        $areas = $this->applySorting($query, 'name', 'asc')->paginate(10);
         return view('livewire.admin.manage-areas', compact('areas'));
     }
 

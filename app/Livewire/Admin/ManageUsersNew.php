@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HasSorting;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
@@ -13,10 +14,11 @@ use Livewire\WithPagination;
 #[Layout('layouts.admin')]
 class ManageUsersNew extends Component
 {
-    use WithPagination;
+    use WithPagination, HasSorting;
 
     public bool $showForm = false;
     public ?int $editingId = null;
+    public bool $showDeletionRequests = false;
 
     #[Url(as: 'q', history: true)]
     public string $search = '';
@@ -43,17 +45,21 @@ class ManageUsersNew extends Component
 
     public function render()
     {
-        $users = User::where('role', '!=', 'super_admin')
+        $query = User::where('role', '!=', 'super_admin')
             ->when($this->search, fn($q) => $q->where(function($q) {
                 $q->where('name', 'like', '%' . $this->search . '%')
                   ->orWhere('email', 'like', '%' . $this->search . '%')
                   ->orWhere('phone', 'like', '%' . $this->search . '%');
             }))
-            ->with(['boatProfile', 'landbaseProfile'])
-            ->latest()
-            ->paginate(10);
+            ->when($this->showDeletionRequests, fn($q) => $q->whereNotNull('deletion_requested_at'))
+            ->with(['boatProfile', 'landbaseProfile']);
 
-        return view('livewire.admin.manage-users-new', compact('users'));
+        $users = $this->applySorting($query, 'name', 'asc')->paginate(10);
+
+        $deletionRequestCount = User::where('role', '!=', 'super_admin')
+            ->whereNotNull('deletion_requested_at')->count();
+
+        return view('livewire.admin.manage-users-new', compact('users', 'deletionRequestCount'));
     }
 
     public function openForm(): void
@@ -145,5 +151,26 @@ class ManageUsersNew extends Component
         $user = User::findOrFail($id);
         $user->update(['is_active' => ! $user->is_active]);
         session()->flash('success', 'Status user diperbarui.');
+    }
+
+    public function approveDeletion(int $id): void
+    {
+        $user = User::findOrFail($id);
+        if ($user->deletion_requested_at === null) {
+            session()->flash('error', 'User ini tidak memiliki permintaan penghapusan.');
+            return;
+        }
+        $user->delete();
+        session()->flash('success', 'Akun user berhasil dihapus sesuai permintaan.');
+    }
+
+    public function rejectDeletion(int $id): void
+    {
+        $user = User::findOrFail($id);
+        $user->update([
+            'deletion_requested_at' => null,
+            'deletion_reason' => null,
+        ]);
+        session()->flash('success', 'Permintaan penghapusan akun ditolak.');
     }
 }

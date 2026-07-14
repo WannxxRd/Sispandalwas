@@ -21,11 +21,19 @@
                     <p class="text-xs text-sky-700">Dive Spot Booking</p>
                 </div>
             </a>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}"
-                    class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Beranda</a>
-                <a href="{{ route('contact') }}"
-                    class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Kontak Kami</a>
+            <div class="flex flex-wrap items-center justify-end gap-3 sm:gap-4">
+                <a href="{{ route('contact') }}" class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Kontak Kami</a>
+                <a href="{{ route('conservation.map') }}" class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Peta Kawasan</a>
+                @auth
+                <a href="{{ route('bookings.history') }}" class="text-sm font-medium text-slate-700 hover:text-sky-700">Riwayat Booking</a>
+                <a href="{{ route('profile') }}" class="text-sm font-medium text-slate-700 hover:text-sky-700">Profil</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Logout</button>
+                </form>
+                @else
+                <a href="{{ route('login') }}" class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Login untuk Booking</a>
+                @endauth
             </div>
         </div>
     </nav>

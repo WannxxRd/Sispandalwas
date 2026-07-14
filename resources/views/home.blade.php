@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
+
 <body class="min-h-screen bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.14),transparent_36%),linear-gradient(180deg,#f8fffe_0%,#effdfa_35%,#ffffff_100%)] font-sans text-slate-800">
     <nav class="sticky top-0 z-50 border-b border-sky-100/80 bg-white/80 backdrop-blur-xl">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
@@ -21,13 +23,14 @@
                 <a href="{{ route('contact') }}" class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Kontak Kami</a>
                 <a href="{{ route('conservation.map') }}" class="text-sm font-medium text-slate-700 transition hover:text-sky-700">Peta Kawasan</a>
                 @auth
-                    <a href="{{ route('bookings.history') }}" class="text-sm font-medium text-slate-700 hover:text-sky-700">Riwayat Booking</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Logout</button>
-                    </form>
+                <a href="{{ route('bookings.history') }}" class="text-sm font-medium text-slate-700 hover:text-sky-700">Riwayat Booking</a>
+                <a href="{{ route('profile') }}" class="text-sm font-medium text-slate-700 hover:text-sky-700">Profil</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Logout</button>
+                </form>
                 @else
-                    <a href="{{ route('login') }}" class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Login untuk Booking</a>
+                <a href="{{ route('login') }}" class="rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:brightness-105">Login untuk Booking</a>
                 @endauth
             </div>
         </div>
@@ -61,9 +64,9 @@
     </section>
 
     @if(session('success'))
-        <div class="mx-auto mt-4 max-w-7xl px-4">
-            <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">{{ session('success') }}</div>
-        </div>
+    <div class="mx-auto mt-4 max-w-7xl px-4">
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">{{ session('success') }}</div>
+    </div>
     @endif
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -88,31 +91,31 @@
         <div class="mb-8 flex items-end justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold text-slate-900">Pilih Area Wisata</h2>
-                <p class="mt-1 text-sm text-slate-600">Setiap area dirancang dengan nuansa laut, pulau karang, dan warna alam Raja Ampat.</p>
+                <p class="mt-1 text-sm text-slate-600">Setiap area mempunyai keindahan tersendiri dengan nuansa laut, pulau karang, dan warna alam Raja Ampat.</p>
             </div>
         </div>
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($areas as $area)
-                <div class="group overflow-hidden rounded-[1.75rem] border border-sky-100 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)] transition hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(8,145,178,0.18)]">
-                    <div class="relative h-44 overflow-hidden p-6">
-                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center"></div>
-                        <div class="absolute inset-0 bg-linear-to-br from-sky-900/75 via-cyan-800/60 to-emerald-900/70"></div>
-                        <span class="relative inline-flex rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">{{ $area->cluster_count }} Cluster</span>
-                        <h3 class="relative mt-6 text-xl font-bold text-white">{{ $area->name }}</h3>
-                    </div>
-                    <div class="p-6">
-                        <p class="mb-4 text-sm text-slate-600 line-clamp-2">{{ $area->description }}</p>
-                        @auth
-                            @if($area->cluster_count > 0)
-                                <a href="{{ route('areas.book', $area) }}" class="inline-block rounded-full bg-linear-to-r from-sky-500 to-emerald-500 px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition group-hover:brightness-105">Pesan Sekarang</a>
-                            @else
-                                <span class="inline-block rounded-xl bg-slate-100 px-6 py-2 text-sm text-slate-400">Belum ada cluster</span>
-                            @endif
-                        @else
-                            <a href="{{ route('login') }}" class="inline-block rounded-full bg-linear-to-r from-sky-500 to-emerald-500 px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition hover:brightness-105">Login untuk Booking</a>
-                        @endauth
-                    </div>
+            <div class="group overflow-hidden rounded-[1.75rem] border border-sky-100 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)] transition hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(8,145,178,0.18)]">
+                <div class="relative h-44 overflow-hidden p-6">
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center"></div>
+                    <div class="absolute inset-0 bg-linear-to-br from-sky-900/75 via-cyan-800/60 to-emerald-900/70"></div>
+                    <span class="relative inline-flex rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">{{ $area->cluster_count }} Cluster</span>
+                    <h3 class="relative mt-6 text-xl font-bold text-white">{{ $area->name }}</h3>
                 </div>
+                <div class="p-6">
+                    <p class="mb-4 text-sm text-slate-600 line-clamp-2">{{ $area->description }}</p>
+                    @auth
+                    @if($area->cluster_count > 0)
+                    <a href="{{ route('areas.book', $area) }}" class="inline-block rounded-full bg-linear-to-r from-sky-500 to-emerald-500 px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition group-hover:brightness-105">Pesan Sekarang</a>
+                    @else
+                    <span class="inline-block rounded-xl bg-slate-100 px-6 py-2 text-sm text-slate-400">Belum ada cluster</span>
+                    @endif
+                    @else
+                    <a href="{{ route('login') }}" class="inline-block rounded-full bg-linear-to-r from-sky-500 to-emerald-500 px-6 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition hover:brightness-105">Login untuk Booking</a>
+                    @endauth
+                </div>
+            </div>
             @endforeach
         </div>
     </main>
@@ -123,4 +126,5 @@
 
     @livewireScripts
 </body>
+
 </html>

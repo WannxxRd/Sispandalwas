@@ -42,7 +42,8 @@ class Reports extends Component
 
     protected function getBookingsQuery()
     {
-        return Booking::with(['user.boatProfile', 'user.landbaseProfile', 'bookingCluster.cluster', 'diveSessions.diveSpotSession.diveSpot'])
+        return Booking::forReport()
+            ->with(['user.boatProfile', 'user.landbaseProfile', 'bookingCluster.cluster', 'diveSessions.diveSpotSession.diveSpot'])
             ->when($this->filterCluster, function ($q) {
                 $q->whereHas('bookingCluster', fn ($sq) => $sq->where('cluster_id', $this->filterCluster));
             })
