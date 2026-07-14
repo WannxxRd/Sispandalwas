@@ -14,6 +14,7 @@ use App\Livewire\Admin\ManageUsersNew;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Booking\BookingHistory;
+use App\Livewire\UserProfile;
 use App\Models\Area;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     })->name('areas.book');
 
     Route::get('/bookings/history', BookingHistory::class)->name('bookings.history');
+    Route::get('/profile', UserProfile::class)->name('profile');
 });
 
 Route::prefix('admin')->middleware(['auth', 'active', 'admin'])->group(function () {

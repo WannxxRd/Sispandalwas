@@ -17,7 +17,7 @@
             <a href="{{ route('bookings.history') }}" class="text-sm text-sky-700 hover:text-sky-900">Riwayat</a>
         </div>
     </nav>
-    <main class="mx-auto max-w-7xl px-4 py-8">
+    <main class="mx-auto max-w-5xl px-4 py-8">
         <section
             class="mb-8 overflow-hidden rounded-4xl bg-linear-to-br from-sky-900 via-cyan-800 to-emerald-900 text-white shadow-[0_20px_60px_rgba(8,145,178,0.22)]">
             <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -30,9 +30,9 @@
                     <p class="mt-4 max-w-2xl text-cyan-50/90">Nikmati alur pemesanan yang lebih segar dengan latar warna
                         laut, aksen karang, dan visual keindahan alam Raja Ampat.</p>
                 </div>
-                <div class="relative min-h-50">
+                <div class="relative h-64 lg:h-90">
                     <img src="https://images.unsplash.com/photo-1582967788606-a171c1080cb0?auto=format&fit=crop&w=1200&q=80"
-                        alt="Pemandangan Raja Ampat" class="h-full w-full object-cover opacity-90">
+                        alt="Pemandangan Raja Ampat" class="h-full w-full object-cover opacity-100">
                     <div class="absolute inset-0 bg-linear-to-tr from-sky-950/45 via-transparent to-emerald-900/35">
                     </div>
                 </div>

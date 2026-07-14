@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HasSorting;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
@@ -12,7 +13,19 @@ use Livewire\WithPagination;
 #[Layout('layouts.admin')]
 class ManageAdmins extends Component
 {
-    use WithPagination;
+    use WithPagination, HasSorting;
+
+    /** All available permission keys and their labels */
+    public const PERMISSION_LIST = [
+        'dashboard'  => 'Home / Dashboard',
+        'admins'     => 'Kelola Admin',
+        'bookings'   => 'Riwayat Pemesanan',
+        'users'      => 'Kelola User',
+        'areas'      => 'Kelola Area',
+        'clusters'   => 'Kelola Cluster',
+        'dive-spots' => 'Dive Spot',
+        'reports'    => 'Laporan',
+    ];
 
     public bool $showForm = false;
 
@@ -32,6 +45,12 @@ class ManageAdmins extends Component
 
     public string $newPasswordConfirm = '';
 
+    /** Selected permission keys. Empty array = full admin (null in DB). */
+    public array $permissions = [];
+
+    /** Whether the "full access" toggle is on */
+    public bool $isFullAccess = true;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -39,15 +58,18 @@ class ManageAdmins extends Component
 
     public function render()
     {
-        $admins = User::where('role', 'super_admin')
+        $query = User::where('role', 'super_admin')
             ->when($this->search, fn($q) => $q->where(function($q) {
                 $q->where('name', 'like', '%' . $this->search . '%')
                   ->orWhere('email', 'like', '%' . $this->search . '%');
-            }))
-            ->latest()
-            ->paginate(10);
+            }));
 
-        return view('livewire.admin.manage-admins', compact('admins'));
+        $admins = $this->applySorting($query, 'name', 'asc')->paginate(10);
+
+        return view('livewire.admin.manage-admins', [
+            'admins' => $admins,
+            'permissionList' => self::PERMISSION_LIST,
+        ]);
     }
 
     public function openForm(): void
@@ -68,22 +90,39 @@ class ManageAdmins extends Component
         $this->email = '';
         $this->password = '';
         $this->editingId = null;
+        $this->permissions = [];
+        $this->isFullAccess = true;
         $this->resetErrorBag();
+    }
+
+    public function updatedIsFullAccess(): void
+    {
+        if ($this->isFullAccess) {
+            // Select all permissions when full access is toggled on
+            $this->permissions = array_keys(self::PERMISSION_LIST);
+        }
+    }
+
+    public function updatedPermissions(): void
+    {
+        // If all permissions are manually selected, auto-check full access
+        $this->isFullAccess = count($this->permissions) === count(self::PERMISSION_LIST);
     }
 
     public function save(): void
     {
         if ($this->editingId) {
             $this->validate([
-                'name' => 'required|min:3|max:100',
+                'name'  => 'required|min:3|max:100',
                 'email' => 'required|email|unique:users,email,' . $this->editingId,
                 'password' => 'nullable|min:6',
             ]);
 
             $user = User::findOrFail($this->editingId);
             $data = [
-                'name' => $this->name,
+                'name'  => $this->name,
                 'email' => $this->email,
+                'admin_permissions' => $this->resolvePermissions(),
             ];
 
             if ($this->password) {
@@ -94,24 +133,38 @@ class ManageAdmins extends Component
             session()->flash('success', 'Admin berhasil diperbarui.');
         } else {
             $this->validate([
-                'name' => 'required|min:3|max:100',
-                'email' => 'required|email|unique:users,email',
+                'name'     => 'required|min:3|max:100',
+                'email'    => 'required|email|unique:users,email',
                 'password' => 'required|min:6',
             ]);
 
             User::create([
-                'name' => $this->name,
-                'email' => $this->email,
-                'phone' => '-',
-                'role' => 'super_admin',
-                'password' => Hash::make($this->password),
-                'is_active' => true,
+                'name'              => $this->name,
+                'email'             => $this->email,
+                'phone'             => '-',
+                'role'              => 'super_admin',
+                'password'          => Hash::make($this->password),
+                'is_active'         => true,
+                'admin_permissions' => $this->resolvePermissions(),
             ]);
 
             session()->flash('success', 'Admin berhasil ditambahkan.');
         }
 
         $this->closeForm();
+    }
+
+    /**
+     * Resolve permissions to store.
+     * Returns null (full access) if full access is selected, otherwise returns array of keys.
+     */
+    private function resolvePermissions(): ?array
+    {
+        if ($this->isFullAccess) {
+            return null;
+        }
+
+        return array_values($this->permissions) ?: null;
     }
 
     public function edit(int $id): void
@@ -121,6 +174,16 @@ class ManageAdmins extends Component
         $this->name = $admin->name;
         $this->email = $admin->email;
         $this->password = '';
+
+        if ($admin->admin_permissions === null) {
+            // Full admin — check all
+            $this->isFullAccess = true;
+            $this->permissions = array_keys(self::PERMISSION_LIST);
+        } else {
+            $this->isFullAccess = false;
+            $this->permissions = $admin->admin_permissions;
+        }
+
         $this->showForm = true;
     }
 
@@ -152,7 +215,7 @@ class ManageAdmins extends Component
     public function changePassword(): void
     {
         $this->validate([
-            'newPassword' => 'required|min:6',
+            'newPassword'        => 'required|min:6',
             'newPasswordConfirm' => 'required|min:6|same:newPassword',
         ]);
 
@@ -169,3 +232,4 @@ class ManageAdmins extends Component
         session()->flash('success', 'Status admin diperbarui.');
     }
 }
+

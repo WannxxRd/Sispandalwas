@@ -22,6 +22,28 @@
 
     {{-- Filter Bar --}}
     <div class="mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        {{-- Search by Booking Number --}}
+        <div class="mb-4">
+            <div class="relative">
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                    <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text" wire:model.live.debounce.300ms="search"
+                    id="search-booking-number"
+                    placeholder="Cari nomor booking (contoh: BK-2026-001)..."
+                    class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-10 text-sm focus:border-teal-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400/30 transition-all">
+                @if($search)
+                    <button wire:click="$set('search', '')"
+                        class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                @endif
+            </div>
+        </div>
         <div class="flex flex-wrap items-end gap-4">
             {{-- Filter Area --}}
             <div class="flex-1 min-w-[160px]">
@@ -63,10 +85,10 @@
             </div>
 
             {{-- Reset Filter --}}
-            @if($filterArea || $filterStatus || $filterStartDate || $filterEndDate)
+            @if($search || $filterArea || $filterStatus || $filterStartDate || $filterEndDate)
                 <div>
                     <label class="block text-xs font-semibold text-transparent mb-1.5">Reset</label>
-                    <button wire:click="$set('filterArea', ''); $set('filterStatus', ''); $set('filterStartDate', ''); $set('filterEndDate', '')"
+                    <button wire:click="$set('search', ''); $set('filterArea', ''); $set('filterStatus', ''); $set('filterStartDate', ''); $set('filterEndDate', '')"
                         class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 active:scale-95 transition-all">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -90,7 +112,7 @@
                 <div class="text-2xl font-bold text-slate-800">{{ $bookingCount }}</div>
                 <div class="text-xs text-slate-500">
                     Total Booking
-                    @if($filterArea || $filterStatus || $filterStartDate || $filterEndDate)
+                    @if($search || $filterArea || $filterStatus || $filterStartDate || $filterEndDate)
                         <span class="text-teal-600 font-semibold">(Terfilter)</span>
                     @endif
                 </div>
@@ -145,11 +167,47 @@
         <table class="w-full text-sm">
             <thead class="bg-gradient-to-r from-teal-50 to-blue-50 border-b border-slate-200">
                 <tr>
-                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Booking</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide cursor-pointer select-none group"
+                        wire:click="sort('booking_number')">
+                        <div class="flex items-center gap-1.5 {{ $sortBy === 'booking_number' ? 'text-teal-700' : 'text-slate-500' }}">
+                            No. Booking
+                            @if($sortBy === 'booking_number' && $sortDir === 'asc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            @elseif($sortBy === 'booking_number' && $sortDir === 'desc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            @else
+                                <svg class="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            @endif
+                        </div>
+                    </th>
                     <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">User</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Area</th>
-                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Tanggal Masuk</th>
-                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide cursor-pointer select-none group"
+                        wire:click="sort('entry_date')">
+                        <div class="flex items-center gap-1.5 {{ $sortBy === 'entry_date' ? 'text-teal-700' : 'text-slate-500' }}">
+                            Tanggal Masuk
+                            @if($sortBy === 'entry_date' && $sortDir === 'asc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            @elseif($sortBy === 'entry_date' && $sortDir === 'desc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            @else
+                                <svg class="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            @endif
+                        </div>
+                    </th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide cursor-pointer select-none group"
+                        wire:click="sort('status')">
+                        <div class="flex items-center gap-1.5 {{ $sortBy === 'status' ? 'text-teal-700' : 'text-slate-500' }}">
+                            Status
+                            @if($sortBy === 'status' && $sortDir === 'asc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            @elseif($sortBy === 'status' && $sortDir === 'desc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            @else
+                                <svg class="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            @endif
+                        </div>
+                    </th>
                     <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Aksi</th>
                 </tr>
             </thead>
@@ -193,7 +251,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                             </svg>
                             Tidak ada data booking ditemukan
-                            @if($filterArea || $filterStatus || $filterStartDate || $filterEndDate)
+                            @if($search || $filterArea || $filterStatus || $filterStartDate || $filterEndDate)
                                 dalam rentang filter yang dipilih.
                             @endif
                         </td>

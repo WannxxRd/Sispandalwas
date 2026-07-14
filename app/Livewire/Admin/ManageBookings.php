@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Exports\BookingExport;
+use App\Livewire\Concerns\HasSorting;
 use App\Models\Booking;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response as HttpResponse;
@@ -15,7 +16,9 @@ use Maatwebsite\Excel\Facades\Excel;
 #[Layout('layouts.admin')]
 class ManageBookings extends Component
 {
-    use WithPagination;
+    use WithPagination, HasSorting;
+
+    public string $search = '';
 
     public string $filterArea = '';
 
@@ -40,6 +43,7 @@ class ManageBookings extends Component
     public function exportPdf()
     {
         $query = Booking::with(['user.boatProfile', 'user.landbaseProfile', 'area', 'bookingCluster.cluster'])
+            ->when($this->search, fn ($q) => $q->where('booking_number', 'like', '%' . $this->search . '%'))
             ->when($this->filterArea, fn ($q) => $q->where('area_id', $this->filterArea))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterStartDate, fn ($q) => $q->whereDate('entry_date', '>=', $this->filterStartDate))
@@ -61,6 +65,7 @@ class ManageBookings extends Component
     public function exportExcel()
     {
         $query = Booking::with(['user.boatProfile', 'user.landbaseProfile', 'area', 'bookingCluster.cluster'])
+            ->when($this->search, fn ($q) => $q->where('booking_number', 'like', '%' . $this->search . '%'))
             ->when($this->filterArea, fn ($q) => $q->where('area_id', $this->filterArea))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterStartDate, fn ($q) => $q->whereDate('entry_date', '>=', $this->filterStartDate))
@@ -77,15 +82,17 @@ class ManageBookings extends Component
     public function render()
     {
         $query = Booking::with(['user.boatProfile', 'user.landbaseProfile', 'area', 'bookingCluster.cluster'])
+            ->when($this->search, fn ($q) => $q->where('booking_number', 'like', '%' . $this->search . '%'))
             ->when($this->filterArea, fn ($q) => $q->where('area_id', $this->filterArea))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterStartDate, fn ($q) => $q->whereDate('entry_date', '>=', $this->filterStartDate))
             ->when($this->filterEndDate, fn ($q) => $q->whereDate('entry_date', '<=', $this->filterEndDate));
 
-        $bookings = $query->latest()->paginate(10);
+        $bookings = $this->applySorting($query, 'created_at', 'desc')->paginate(10);
         $areas = \App\Models\Area::orderBy('name')->get();
 
-        $allFiltered = Booking::when($this->filterArea, fn ($q) => $q->where('area_id', $this->filterArea))
+        $allFiltered = Booking::when($this->search, fn ($q) => $q->where('booking_number', 'like', '%' . $this->search . '%'))
+            ->when($this->filterArea, fn ($q) => $q->where('area_id', $this->filterArea))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterStartDate, fn ($q) => $q->whereDate('entry_date', '>=', $this->filterStartDate))
             ->when($this->filterEndDate, fn ($q) => $q->whereDate('entry_date', '<=', $this->filterEndDate));

@@ -30,6 +30,14 @@
         {{ session('success') }}
     </div>
     @endif
+    @if(session('error'))
+    <div class="mb-4 flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm">
+        <svg class="h-4 w-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12A9 9 0 113 12a9 9 0 0118 0z"/>
+        </svg>
+        {{ session('error') }}
+    </div>
+    @endif
 
     {{-- Form Tambah/Edit --}}
     @if($showForm)
@@ -65,6 +73,50 @@
                 <input type="password" wire:model="password"
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 @error('password') border-red-500 @enderror">
                 @error('password') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            {{-- Hak Akses Menu --}}
+            <div class="md:col-span-2">
+                <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
+                    <div class="mb-3 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-indigo-800 flex items-center gap-1.5">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            Hak Akses Menu
+                        </span>
+                        {{-- Full Access Toggle --}}
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <div class="relative">
+                                <input type="checkbox" wire:model.live="isFullAccess" class="sr-only peer" id="fullAccessToggle">
+                                <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-indigo-500 transition-colors"></div>
+                                <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                            </div>
+                            <span class="text-xs font-medium {{ $isFullAccess ? 'text-indigo-700' : 'text-slate-500' }}">
+                                Akses Penuh
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        @foreach($permissionList as $key => $label)
+                        <label class="flex items-center gap-2 rounded-lg border {{ in_array($key, $permissions) ? 'border-indigo-300 bg-white shadow-sm' : 'border-slate-200 bg-white/60' }} px-3 py-2 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox"
+                                wire:model.live="permissions"
+                                value="{{ $key }}"
+                                class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400">
+                            <span class="text-xs font-medium text-slate-700">{{ $label }}</span>
+                        </label>
+                        @endforeach
+                    </div>
+
+                    @if(! $isFullAccess && count($permissions) === 0)
+                    <p class="mt-2 text-xs text-amber-600 flex items-center gap-1">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/></svg>
+                        Pilih minimal satu menu agar admin dapat login ke panel.
+                    </p>
+                    @endif
+                </div>
             </div>
 
             <div class="md:col-span-2 flex gap-3 pt-2">
@@ -122,9 +174,34 @@
         <table class="w-full text-sm">
             <thead class="bg-gradient-to-r from-teal-50 to-blue-50 border-b border-slate-200">
                 <tr>
-                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Nama</th>
-                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide cursor-pointer select-none group"
+                        wire:click="sort('name')">
+                        <div class="flex items-center gap-1.5 {{ $sortBy === 'name' || $sortBy === '' ? 'text-teal-700' : 'text-slate-500' }}">
+                            Nama
+                            @if(($sortBy === 'name' || $sortBy === '') && $sortDir === 'asc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            @elseif(($sortBy === 'name' || $sortBy === '') && $sortDir === 'desc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            @else
+                                <svg class="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            @endif
+                        </div>
+                    </th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide cursor-pointer select-none group"
+                        wire:click="sort('email')">
+                        <div class="flex items-center gap-1.5 {{ $sortBy === 'email' ? 'text-teal-700' : 'text-slate-500' }}">
+                            Email
+                            @if($sortBy === 'email' && $sortDir === 'asc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            @elseif($sortBy === 'email' && $sortDir === 'desc')
+                                <svg class="h-3.5 w-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            @else
+                                <svg class="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            @endif
+                        </div>
+                    </th>
                     <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Akses</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Aksi</th>
                 </tr>
             </thead>
@@ -139,6 +216,19 @@
                             <span class="h-1.5 w-1.5 rounded-full {{ $admin->is_active ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
                             {{ $admin->is_active ? 'Aktif' : 'Nonaktif' }}
                         </span>
+                    </td>
+                    <td class="px-5 py-3">
+                        @if($admin->admin_permissions === null)
+                            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                Akses Penuh
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600" title="{{ implode(', ', $admin->admin_permissions) }}">
+                                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                {{ count($admin->admin_permissions) }} menu
+                            </span>
+                        @endif
                     </td>
                     <td class="px-5 py-3">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -169,7 +259,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="4" class="px-5 py-10 text-center text-slate-400">
+                    <td colspan="5" class="px-5 py-10 text-center text-slate-400">
                         <svg class="mx-auto h-10 w-10 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20v-2a4 4 0 00-3-3.87M9 20v-2a4 4 0 013-3.87M12 7a4 4 0 110-8 4 4 0 010 8z" />
                         </svg>

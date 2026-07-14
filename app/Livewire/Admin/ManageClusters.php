@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\HasSorting;
 use App\Models\Area;
 use App\Models\Cluster;
 use Livewire\Attributes\Layout;
@@ -13,7 +14,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.admin')]
 class ManageClusters extends Component
 {
-    use WithPagination;
+    use WithPagination, HasSorting;
 
     public bool $showForm = false;
     public ?int $editingId = null;
@@ -44,12 +45,13 @@ class ManageClusters extends Component
     public function render()
     {
         $areas = Area::where('is_active', true)->get();
-        $clusters = Cluster::with('area')
+        $query = Cluster::with('area')
             ->when($this->search, fn($q) => $q->where(function($q) {
                 $q->where('clusters.name', 'like', '%' . $this->search . '%')
                   ->orWhere('clusters.code', 'like', '%' . $this->search . '%');
-            }))
-            ->latest()->paginate(10);
+            }));
+
+        $clusters = $this->applySorting($query, 'name', 'asc')->paginate(10);
         return view('livewire.admin.manage-clusters', compact('clusters', 'areas'));
     }
 

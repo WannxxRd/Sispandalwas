@@ -38,4 +38,43 @@ class Cluster extends Model
     {
         return app(ClusterAvailabilityService::class)->getAvailability($this->id, $entryDate);
     }
+
+    protected static function booted(): void
+    {
+        static::created(function (Cluster $cluster) {
+            $cluster->updateAreaClusterCount();
+        });
+
+        static::updated(function (Cluster $cluster) {
+            $cluster->updateAreaClusterCount();
+            if ($cluster->wasChanged('area_id')) {
+                $oldAreaId = $cluster->getOriginal('area_id');
+                if ($oldAreaId) {
+                    self::recalculateAreaClusterCount($oldAreaId);
+                }
+            }
+        });
+
+        static::deleted(function (Cluster $cluster) {
+            $cluster->updateAreaClusterCount();
+        });
+    }
+
+    public function updateAreaClusterCount(): void
+    {
+        if ($this->area_id) {
+            self::recalculateAreaClusterCount($this->area_id);
+        }
+    }
+
+    public static function recalculateAreaClusterCount(int $areaId): void
+    {
+        $area = Area::find($areaId);
+        if ($area) {
+            $count = self::where('area_id', $areaId)
+                ->where('is_active', true)
+                ->count();
+            $area->update(['cluster_count' => $count]);
+        }
+    }
 }
